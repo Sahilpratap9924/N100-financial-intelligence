@@ -294,3 +294,4 @@ CREATE TABLE market_cap (
         REFERENCES companies(id)
 
 );
+

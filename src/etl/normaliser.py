@@ -41,18 +41,15 @@ def normalize_year(year):
 
 
 def normalize_ticker(ticker):
-    """
-    Standardize stock ticker.
-    Examples:
-    tcs -> TCS
-    TCS.NS -> TCS
-    infy.ns -> INFY
-    """
 
     if ticker is None:
         return None
 
     ticker = str(ticker).strip().upper()
+
+    # Fix incorrect ticker
+    if ticker == "AGTL":
+        ticker = "ATGL"
 
     if ".NS" in ticker:
         ticker = ticker.replace(".NS", "")
