@@ -1,12 +1,9 @@
 import pandas as pd
 
-bs = pd.read_excel(
-    "data/raw/balancesheet.xlsx",
-    header=1
-)
+df = pd.read_excel("data/raw/peer_groups.xlsx")
 
-print(
-    bs["company_id"]
-    .dropna()
-    .unique()
-)
+print(df.columns)
+
+print()
+
+print(df.head())
