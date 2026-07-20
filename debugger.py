@@ -1,9 +1,12 @@
+import sqlite3
 import pandas as pd
 
-df = pd.read_excel("data/raw/peer_groups.xlsx")
+conn = sqlite3.connect("db/nifty100.db")
 
-print(df.columns)
+print("MARKET CAP")
+print(pd.read_sql("SELECT * FROM market_cap LIMIT 5", conn).columns.tolist())
 
-print()
+print("SECTORS")
+print(pd.read_sql("SELECT * FROM sectors LIMIT 5", conn).columns.tolist())
 
-print(df.head())
+conn.close()
