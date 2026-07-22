@@ -3,10 +3,9 @@ import pandas as pd
 
 conn = sqlite3.connect("db/nifty100.db")
 
-print("MARKET CAP")
-print(pd.read_sql("SELECT * FROM market_cap LIMIT 5", conn).columns.tolist())
-
-print("SECTORS")
-print(pd.read_sql("SELECT * FROM sectors LIMIT 5", conn).columns.tolist())
+print(pd.read_sql(
+    "PRAGMA table_info(completed_financial_ratios)",
+    conn
+)[["name"]])
 
 conn.close()
