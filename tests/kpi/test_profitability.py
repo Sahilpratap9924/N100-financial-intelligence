@@ -1,5 +1,6 @@
 import unittest
 
+
 class TestProfitability(unittest.TestCase):
 
     def test_opm(self):
@@ -7,9 +8,7 @@ class TestProfitability(unittest.TestCase):
         sales = 1000
         operating_profit = 250
 
-        opm = (
-            operating_profit / sales
-        ) * 100
+        opm = (operating_profit / sales) * 100
 
         self.assertEqual(opm, 25)
 
@@ -18,9 +17,7 @@ class TestProfitability(unittest.TestCase):
         sales = 1000
         net_profit = 100
 
-        npm = (
-            net_profit / sales
-        ) * 100
+        npm = (net_profit / sales) * 100
 
         self.assertEqual(npm, 10)
 
@@ -29,9 +26,7 @@ class TestProfitability(unittest.TestCase):
         net_profit = 120
         equity = 600
 
-        roe = (
-            net_profit / equity
-        ) * 100
+        roe = (net_profit / equity) * 100
 
         self.assertEqual(roe, 20)
 

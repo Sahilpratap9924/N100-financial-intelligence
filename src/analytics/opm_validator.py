@@ -1,6 +1,7 @@
 import sqlite3
-import pandas as pd
 from pathlib import Path
+
+import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = PROJECT_ROOT / "db" / "nifty100.db"
@@ -19,7 +20,7 @@ computed = pd.read_sql(
         opm
     FROM completed_financial_ratios
     """,
-    conn
+    conn,
 )
 
 pl = pd.read_sql(
@@ -27,45 +28,17 @@ pl = pd.read_sql(
     SELECT *
     FROM profitandloss
     """,
-    conn
+    conn,
 )
 
-df = computed.merge(
-    pl,
-    on=["company_id", "year"],
-    how="inner"
-)
+df = computed.merge(pl, on=["company_id", "year"], how="inner")
 
-df["difference"] = (
-    abs(
-        df["opm"] -
-        df["opm_percentage"]
-    )
-)
+df["difference"] = abs(df["opm"] - df["opm_percentage"])
 
-df["status"] = (
-    df["difference"]
-    .apply(
-        lambda x:
-        "Mismatch"
-        if x > 1
-        else "OK"
-    )
-)
+df["status"] = df["difference"].apply(lambda x: "Mismatch" if x > 1 else "OK")
 
-mismatch = df[
-    df["status"] == "Mismatch"
-]
+mismatch = df[df["status"] == "Mismatch"]
 
-mismatch[
-    [
-        "company_id",
-        "year",
-        "opm",
-        "opm_percentage",
-        "difference"
-    ]
-].to_csv(
-    OUTPUT_PATH,
-    index=False
+mismatch[["company_id", "year", "opm", "opm_percentage", "difference"]].to_csv(
+    OUTPUT_PATH, index=False
 )

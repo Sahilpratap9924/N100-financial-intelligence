@@ -1,6 +1,7 @@
 import sqlite3
-import pandas as pd
 from pathlib import Path
+
+import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = PROJECT_ROOT / "db" / "nifty100.db"
@@ -14,7 +15,7 @@ ratios = pd.read_sql(
            roce
     FROM completed_financial_ratios
     """,
-    conn
+    conn,
 )
 
 companies = pd.read_sql(
@@ -24,7 +25,7 @@ companies = pd.read_sql(
            roce_percentage
     FROM companies
     """,
-    conn
+    conn,
 )
 
 sectors = pd.read_sql(
@@ -33,24 +34,14 @@ sectors = pd.read_sql(
            broad_sector
     FROM sectors
     """,
-    conn
+    conn,
 )
 
-df = ratios.merge(
-    companies,
-    left_on="company_id",
-    right_on="id",
-    how="left"
-)
+df = ratios.merge(companies, left_on="company_id", right_on="id", how="left")
 
-df = df.merge(
-    sectors,
-    on="company_id",
-    how="left"
-)
+df = df.merge(sectors, on="company_id", how="left")
 
 financial_companies = [
-
     "HDFCBANK",
     "AXISBANK",
     "ICICIBANK",
@@ -60,7 +51,6 @@ financial_companies = [
     "BANKBARODA",
     "INDUSINDBK",
     "CANBK",
-
     "BAJFINANCE",
     "BAJAJFINSV",
     "CHOLAFIN",
@@ -72,8 +62,9 @@ financial_companies = [
     "SBILIFE",
     "HDFCLIFE",
     "ICICIPRULI",
-    "ICICIGI"
+    "ICICIGI",
 ]
+
 
 def adjusted_roce(row):
 
@@ -84,20 +75,11 @@ def adjusted_roce(row):
 
     return row["roce"]
 
-df["adjusted_roce"] = (
-    df.apply(
-        adjusted_roce,
-        axis=1
-    )
-)
 
-df["roce_difference"] = (
-    abs(
-        df["adjusted_roce"]
-        -
-        df["roce_percentage"]
-    )
-)
+df["adjusted_roce"] = df.apply(adjusted_roce, axis=1)
+
+df["roce_difference"] = abs(df["adjusted_roce"] - df["roce_percentage"])
+
 
 def anomaly_flag(diff):
 
@@ -112,27 +94,21 @@ def anomaly_flag(diff):
 
     return "OK"
 
-df["anomaly_status"] = (
-    df["roce_difference"]
-    .apply(anomaly_flag)
-)
 
-notes = df[
-    df["anomaly_status"] != "OK"
-]
+df["anomaly_status"] = df["roce_difference"].apply(anomaly_flag)
+
+notes = df[df["anomaly_status"] != "OK"]
 
 notes = notes[
     [
         "company_id",
         "company_name",
         "year",
-
         "roce",
         "roce_percentage",
         "adjusted_roce",
-
         "roce_difference",
-        "anomaly_status"
+        "anomaly_status",
     ]
 ]
 
@@ -140,16 +116,8 @@ output_dir = PROJECT_ROOT / "output"
 output_dir.mkdir(parents=True, exist_ok=True)
 output_path = output_dir / "sector_roce_notes.csv"
 
-notes.to_csv(
-    output_path,
-    index=False
-)
+notes.to_csv(output_path, index=False)
 
-print(
-    "Total anomalies:",
-    len(notes)
-)
+print("Total anomalies:", len(notes))
 
-print(
-    notes.head()
-)
+print(notes.head())

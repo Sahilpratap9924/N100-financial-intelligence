@@ -1,6 +1,6 @@
 import sqlite3
 from pathlib import Path
-import numpy as np
+
 import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -12,65 +12,27 @@ OUTPUT_DIR.mkdir(exist_ok=True)
 
 conn = sqlite3.connect(DB_PATH)
 
-cashflow = pd.read_sql(
-    "SELECT * FROM cashflow",
-    conn
-)
+cashflow = pd.read_sql("SELECT * FROM cashflow", conn)
 
-cashflow_kpis = pd.read_sql(
-    "SELECT * FROM cashflow_kpis",
-    conn
-)
+cashflow_kpis = pd.read_sql("SELECT * FROM cashflow_kpis", conn)
 
-profit = pd.read_sql(
-    "SELECT * FROM profitandloss",
-    conn
-)
+profit = pd.read_sql("SELECT * FROM profitandloss", conn)
 
-balancesheet = pd.read_sql(
-    "SELECT * FROM balancesheet",
-    conn
-)
+balancesheet = pd.read_sql("SELECT * FROM balancesheet", conn)
 
-companies = pd.read_sql(
-    "SELECT * FROM companies",
-    conn
-)
+companies = pd.read_sql("SELECT * FROM companies", conn)
 
-sectors = pd.read_sql(
-    "SELECT * FROM sectors",
-    conn
-)
+sectors = pd.read_sql("SELECT * FROM sectors", conn)
 
 print("Database Loaded")
 
-latest_cf = (
-    cashflow
-    .sort_values("year")
-    .groupby("company_id")
-    .tail(1)
-)
+latest_cf = cashflow.sort_values("year").groupby("company_id").tail(1)
 
-latest_kpi = (
-    cashflow_kpis
-    .sort_values("year")
-    .groupby("company_id")
-    .tail(1)
-)
+latest_kpi = cashflow_kpis.sort_values("year").groupby("company_id").tail(1)
 
-latest_profit = (
-    profit
-    .sort_values("year")
-    .groupby("company_id")
-    .tail(1)
-)
+latest_profit = profit.sort_values("year").groupby("company_id").tail(1)
 
-latest_bs = (
-    balancesheet
-    .sort_values("year")
-    .groupby("company_id")
-    .tail(1)
-)
+latest_bs = balancesheet.sort_values("year").groupby("company_id").tail(1)
 
 
 def quality_label(score):
@@ -87,10 +49,8 @@ def quality_label(score):
     return "Accrual Risk"
 
 
-latest_kpi["cfo_quality_label"] = (
-    latest_kpi["cfo_quality_score"]
-    .apply(quality_label)
-)
+latest_kpi["cfo_quality_label"] = latest_kpi["cfo_quality_score"].apply(quality_label)
+
 
 def capex_label(value):
 
@@ -106,19 +66,10 @@ def capex_label(value):
     return "Capital Intensive"
 
 
-latest_kpi["capex_label"] = (
-    latest_kpi["capex_intensity"]
-    .apply(capex_label)
-)
+latest_kpi["capex_label"] = latest_kpi["capex_intensity"].apply(capex_label)
 
-latest_cf["distress_flag"] = (
-
-    (latest_cf["operating_activity"] < 0)
-
-    &
-
-    (latest_cf["financing_activity"] > 0)
-
+latest_cf["distress_flag"] = (latest_cf["operating_activity"] < 0) & (
+    latest_cf["financing_activity"] > 0
 )
 
 # -------------------------------------------------
@@ -138,26 +89,22 @@ for company, grp in balancesheet.groupby("company_id"):
     prev = grp.iloc[-2]
     curr = grp.iloc[-1]
 
-    cf = latest_cf.loc[
-        latest_cf["company_id"] == company
-    ]
+    cf = latest_cf.loc[latest_cf["company_id"] == company]
 
     if cf.empty:
         deleveraging[company] = False
         continue
 
     deleveraging[company] = (
-        cf.iloc[0]["financing_activity"] < 0
-        and curr["borrowings"] < prev["borrowings"]
+        cf.iloc[0]["financing_activity"] < 0 and curr["borrowings"] < prev["borrowings"]
     )
 
-latest_cf["deleveraging_flag"] = (
-    latest_cf["company_id"].map(deleveraging)
-)
+latest_cf["deleveraging_flag"] = latest_cf["company_id"].map(deleveraging)
 
 # -------------------------------------------------
 # FCF CAGR
 # -------------------------------------------------
+
 
 def calculate_cagr(first, last, years):
 
@@ -185,45 +132,29 @@ for company, grp in cashflow_kpis.groupby("company_id"):
     first = last5.iloc[0]["free_cash_flow"]
     last = last5.iloc[-1]["free_cash_flow"]
 
-    fcf_cagr[company] = calculate_cagr(
-        first,
-        last,
-        4
-    )
+    fcf_cagr[company] = calculate_cagr(first, last, 4)
 
-latest_kpi["fcf_cagr_5yr"] = (
-    latest_kpi["company_id"].map(fcf_cagr)
-)
+latest_kpi["fcf_cagr_5yr"] = latest_kpi["company_id"].map(fcf_cagr)
 
 # -------------------------------------------------
 # Merge
 # -------------------------------------------------
 
 final = (
-    latest_kpi
-    .merge(
+    latest_kpi.merge(
         latest_cf[
             [
                 "company_id",
                 "distress_flag",
                 "deleveraging_flag",
                 "operating_activity",
-                "financing_activity"
+                "financing_activity",
             ]
         ],
         on="company_id",
-        how="left"
+        how="left",
     )
-    .merge(
-        latest_profit[
-            [
-                "company_id",
-                "net_profit"
-            ]
-        ],
-        on="company_id",
-        how="left"
-    )
+    .merge(latest_profit[["company_id", "net_profit"]], on="company_id", how="left")
     .merge(
         sectors[
             [
@@ -274,55 +205,25 @@ final["deleveraging_flag"] = final["deleveraging_flag"].fillna(False)
 final["sector"] = final["sector"].fillna("Unknown")
 final["sub_sector"] = final["sub_sector"].fillna("Unknown")
 
-final["market_cap_category"] = (
-    final["market_cap_category"]
-    .fillna("Unknown")
+final["market_cap_category"] = final["market_cap_category"].fillna("Unknown")
+
+
+alerts = latest_cf.merge(
+    latest_profit[["company_id", "net_profit"]], on="company_id", how="left"
 )
 
-
-alerts = (
-    latest_cf
-    .merge(
-        latest_profit[
-            [
-                "company_id",
-                "net_profit"
-            ]
-        ],
-        on="company_id",
-        how="left"
-    )
-)
+alerts = alerts[alerts["distress_flag"]]
 
 alerts = alerts[
-    alerts["distress_flag"]
+    ["company_id", "operating_activity", "financing_activity", "net_profit"]
 ]
-
-alerts = alerts[
-    [
-        "company_id",
-        "operating_activity",
-        "financing_activity",
-        "net_profit"
-    ]
-]
-
-
 
 
 duplicates = final["company_id"].duplicated().sum()
 
 
-
 assert duplicates == 0
 
-final.to_excel(
-    OUTPUT_DIR / "cashflow_intelligence.xlsx",
-    index=False
-)
+final.to_excel(OUTPUT_DIR / "cashflow_intelligence.xlsx", index=False)
 
-alerts.to_csv(
-    OUTPUT_DIR / "distress_alerts.csv",
-    index=False
-)
-
+alerts.to_csv(OUTPUT_DIR / "distress_alerts.csv", index=False)

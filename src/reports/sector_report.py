@@ -1,6 +1,7 @@
-from pathlib import Path
-import sys
 import sqlite3
+import sys
+from pathlib import Path
+
 import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -13,8 +14,8 @@ from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
@@ -53,49 +54,35 @@ heading_style = styles["Heading2"]
 
 normal_style = styles["BodyText"]
 
-latest_ratios = (
-    ratios
-    .sort_values("year")
-    .groupby("company_id")
-    .tail(1)
+latest_ratios = ratios.sort_values("year").groupby("company_id").tail(1)
+
+sector_df = sectors.merge(
+    companies,
+    left_on="company_id",
+    right_on="id",
+    how="left",
+).merge(
+    latest_ratios,
+    on="company_id",
+    how="left",
 )
 
-sector_df = (
-    sectors.merge(
-        companies,
-        left_on="company_id",
-        right_on="id",
-        how="left",
-    )
-    .merge(
-        latest_ratios,
-        on="company_id",
-        how="left",
-    )
-)
 
 def create_sector_report(sector_name):
 
-    df = sector_df[
-        sector_df["broad_sector"] == sector_name
-    ].copy()
+    df = sector_df[sector_df["broad_sector"] == sector_name].copy()
 
     if df.empty:
         print(f"No data for {sector_name}")
         return
-    
+
     avg_roe = df["roe"].mean()
     avg_roce = df["roce"].mean()
     avg_cagr = df["revenue_cagr_3y"].mean()
 
     company_count = len(df)
 
-    pdf = SimpleDocTemplate(
-            str(
-                OUTPUT_DIR /
-                f"{sector_name}.pdf"
-            )
-        )
+    pdf = SimpleDocTemplate(str(OUTPUT_DIR / f"{sector_name}.pdf"))
 
     story = []
     story.append(
@@ -113,28 +100,20 @@ def create_sector_report(sector_name):
     )
 
     data = [
-
         ["Companies", company_count],
-
         ["Average ROE", f"{avg_roe:.2f}%"],
-
         ["Average ROCE", f"{avg_roce:.2f}%"],
-
         ["Average Revenue CAGR", f"{avg_cagr:.2f}%"],
-
     ]
 
-    table = Table(
-        data,
-        colWidths=[3*inch,2*inch]
-    )
+    table = Table(data, colWidths=[3 * inch, 2 * inch])
 
     table.setStyle(
         TableStyle(
             [
-                ("GRID",(0,0),(-1,-1),0.5,colors.grey),
-                ("BACKGROUND",(0,0),(-1,-1),colors.whitesmoke),
-                ("BOTTOMPADDING",(0,0),(-1,-1),8),
+                ("GRID", (0, 0), (-1, -1), 0.5, colors.grey),
+                ("BACKGROUND", (0, 0), (-1, -1), colors.whitesmoke),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
             ]
         )
     )
@@ -144,7 +123,7 @@ def create_sector_report(sector_name):
     story.append(
         Spacer(
             1,
-            0.3*inch,
+            0.3 * inch,
         )
     )
 
@@ -155,20 +134,17 @@ def create_sector_report(sector_name):
         )
     )
 
-    top = (
-        df[
-            [
-                "company_id",
-                "company_name",
-                "roe",
-                "roce",
-                "revenue_cagr_3y",
-            ]
-        ]
-        .sort_values(
+    top = df[
+        [
+            "company_id",
+            "company_name",
             "roe",
-            ascending=False,
-        )
+            "roce",
+            "revenue_cagr_3y",
+        ]
+    ].sort_values(
+        "roe",
+        ascending=False,
     )
 
     rows = [
@@ -198,9 +174,9 @@ def create_sector_report(sector_name):
     ranking.setStyle(
         TableStyle(
             [
-                ("GRID",(0,0),(-1,-1),0.3,colors.grey),
-                ("BACKGROUND",(0,0),(-1,0),colors.lightblue),
-                ("FONTSIZE",(0,0),(-1,-1),8),
+                ("GRID", (0, 0), (-1, -1), 0.3, colors.grey),
+                ("BACKGROUND", (0, 0), (-1, 0), colors.lightblue),
+                ("FONTSIZE", (0, 0), (-1, -1), 8),
             ]
         )
     )
@@ -211,12 +187,9 @@ def create_sector_report(sector_name):
 
     print(f"Generated {sector_name}")
 
+
 if __name__ == "__main__":
 
-    for sector in sorted(
-        sector_df["broad_sector"]
-        .dropna()
-        .unique()
-    ):
+    for sector in sorted(sector_df["broad_sector"].dropna().unique()):
 
         create_sector_report(sector)

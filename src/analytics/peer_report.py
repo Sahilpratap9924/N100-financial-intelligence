@@ -1,6 +1,7 @@
 import sqlite3
-import pandas as pd
 from pathlib import Path
+
+import pandas as pd
 from openpyxl.styles import PatternFill
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -27,136 +28,60 @@ def get_fill_for_percentile(value):
 
     return PatternFill(fill_type="solid", fgColor="FF9999")
 
-peer_percentiles = pd.read_sql(
-    "SELECT * FROM peer_percentiles",
-    conn
-)
 
-ratios = pd.read_sql(
-    "SELECT * FROM completed_financial_ratios",
-    conn
-)
+peer_percentiles = pd.read_sql("SELECT * FROM peer_percentiles", conn)
 
-peer_groups = pd.read_excel(
-    PROJECT_ROOT/"data"/"raw"/"peer_groups.xlsx"
-)
+ratios = pd.read_sql("SELECT * FROM completed_financial_ratios", conn)
 
-ratios["year_order"] = (
-    ratios["year"]
-    .astype(str)
-    .str.extract(r'(\d{4})')
-    .astype(float)
-)
+peer_groups = pd.read_excel(PROJECT_ROOT / "data" / "raw" / "peer_groups.xlsx")
 
-latest = (
-    ratios
-    .sort_values("year_order")
-    .groupby("company_id")
-    .tail(1)
-)
+ratios["year_order"] = ratios["year"].astype(str).str.extract(r"(\d{4})").astype(float)
 
-latest = latest.merge(
+latest = ratios.sort_values("year_order").groupby("company_id").tail(1)
 
-    peer_groups,
-
-    on="company_id",
-
-    how="left"
-
-)
+latest = latest.merge(peer_groups, on="company_id", how="left")
 
 peer_latest = peer_percentiles.merge(
-
-    latest[
-        [
-            "company_id",
-            "year"
-        ]
-    ],
-
-    on=[
-        "company_id",
-        "year"
-    ]
-
+    latest[["company_id", "year"]], on=["company_id", "year"]
 )
 
 pivot = peer_latest.pivot_table(
-
-    index="company_id",
-
-    columns="metric",
-
-    values="percentile_rank"
-
+    index="company_id", columns="metric", values="percentile_rank"
 ).reset_index()
 
-pivot = pivot.rename(columns={
-    "roe": "roe_percentile",
-    "roce": "roce_percentile",
-    "net_profit_margin": "npm_percentile",
-    "debt_to_equity": "de_percentile",
-    "free_cash_flow": "fcf_percentile",
-    "pat_cagr_5y": "pat_cagr_percentile",
-    "revenue_cagr_5y": "revenue_cagr_percentile",
-    "eps_cagr_5y": "eps_cagr_percentile",
-    "interest_coverage": "icr_percentile",
-    "asset_turnover": "asset_turnover_percentile"
-})
-
-report = latest.merge(
-
-    pivot,
-
-    on="company_id",
-
-    how="left"
-
+pivot = pivot.rename(
+    columns={
+        "roe": "roe_percentile",
+        "roce": "roce_percentile",
+        "net_profit_margin": "npm_percentile",
+        "debt_to_equity": "de_percentile",
+        "free_cash_flow": "fcf_percentile",
+        "pat_cagr_5y": "pat_cagr_percentile",
+        "revenue_cagr_5y": "revenue_cagr_percentile",
+        "eps_cagr_5y": "eps_cagr_percentile",
+        "interest_coverage": "icr_percentile",
+        "asset_turnover": "asset_turnover_percentile",
+    }
 )
 
+report = latest.merge(pivot, on="company_id", how="left")
 
 
-output = PROJECT_ROOT/"output"
+output = PROJECT_ROOT / "output"
 
-output.mkdir(
-    exist_ok=True
-)
+output.mkdir(exist_ok=True)
 
-writer = pd.ExcelWriter(
-
-    output/"peer_comparison.xlsx",
-
-    engine="openpyxl"
-
-)
+writer = pd.ExcelWriter(output / "peer_comparison.xlsx", engine="openpyxl")
 
 for peer in report["peer_group_name"].dropna().unique():
-    sheet = report[
-        report["peer_group_name"]==peer
-    ].copy()
+    sheet = report[report["peer_group_name"] == peer].copy()
 
-    sheet = sheet.sort_values(
+    sheet = sheet.sort_values("composite_quality_score", ascending=False)
 
-        "composite_quality_score",
-
-        ascending=False
-
-    )
-
-    sheet.to_excel(
-
-        writer,
-
-        sheet_name=peer[:31],
-
-        index=False
-
-    )
+    sheet.to_excel(writer, sheet_name=peer[:31], index=False)
 
     worksheet = writer.sheets[peer[:31]]
 
-
-    
     percentile_columns = [
         "roe_percentile",
         "roce_percentile",
@@ -167,15 +92,10 @@ for peer in report["peer_group_name"].dropna().unique():
         "revenue_cagr_percentile",
         "eps_cagr_percentile",
         "icr_percentile",
-        "asset_turnover_percentile"
+        "asset_turnover_percentile",
     ]
 
-    gold_fill = PatternFill(
-
-        fill_type="solid",
-        fgColor="FFD700"
-
-    )
+    gold_fill = PatternFill(fill_type="solid", fgColor="FFD700")
 
     for col_name in percentile_columns:
 
@@ -186,17 +106,12 @@ for peer in report["peer_group_name"].dropna().unique():
 
         for idx, value in enumerate(sheet[col_name], start=2):
 
-            cell = worksheet.cell(
-                row=idx,
-                column=excel_col
-            )
+            cell = worksheet.cell(row=idx, column=excel_col)
 
             fill = get_fill_for_percentile(value)
 
             if fill is not None:
                 cell.fill = fill
-
-            
 
     for idx, (_, row) in enumerate(sheet.iterrows(), start=2):
 
@@ -204,10 +119,7 @@ for peer in report["peer_group_name"].dropna().unique():
 
             for col in range(1, len(sheet.columns) + 1):
 
-                worksheet.cell(
-                    row=idx,
-                    column=col
-                ).fill = gold_fill
+                worksheet.cell(row=idx, column=col).fill = gold_fill
 
     numeric = sheet.select_dtypes(include="number")
 
@@ -231,10 +143,8 @@ for peer in report["peer_group_name"].dropna().unique():
 
         else:
             median_values.append("")
-        
 
     worksheet.append(median_values)
 
 
 writer.close()
-

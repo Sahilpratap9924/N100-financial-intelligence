@@ -1,6 +1,7 @@
-from pathlib import Path
-import sys
 import sqlite3
+import sys
+from pathlib import Path
+
 import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -13,12 +14,13 @@ from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
 )
+
 DB_PATH = PROJECT_ROOT / "db" / "nifty100.db"
 
 OUTPUT_DIR = PROJECT_ROOT / "reports" / "sector_reports"
@@ -40,27 +42,19 @@ ratios = pd.read_sql(
     "SELECT * FROM completed_financial_ratios",
     conn,
 )
-latest_ratios = (
-    ratios
-    .sort_values("year")
-    .groupby("company_id")
-    .tail(1)
-)
+latest_ratios = ratios.sort_values("year").groupby("company_id").tail(1)
 
 conn.close()
 
-portfolio = (
-    sectors.merge(
-        companies,
-        left_on="company_id",
-        right_on="id",
-        how="left",
-    )
-    .merge(
-        latest_ratios,
-        on="company_id",
-        how="left",
-    )
+portfolio = sectors.merge(
+    companies,
+    left_on="company_id",
+    right_on="id",
+    how="left",
+).merge(
+    latest_ratios,
+    on="company_id",
+    how="left",
 )
 
 company_count = portfolio["company_id"].nunique()
@@ -76,8 +70,7 @@ avg_cagr = portfolio["revenue_cagr_3y"].mean()
 avg_de = portfolio["debt_to_equity"].mean()
 
 sector_distribution = (
-    portfolio
-    .groupby("broad_sector")
+    portfolio.groupby("broad_sector")
     .size()
     .reset_index(name="Companies")
     .sort_values("Companies", ascending=False)
@@ -98,15 +91,11 @@ top10 = (
     .head(10)
 )
 
-sector_summary = (
-    portfolio
-    .groupby("broad_sector")
-    .agg(
-        avg_roe=("roe", "mean"),
-        avg_roce=("roce", "mean"),
-        avg_growth=("revenue_cagr_3y", "mean"),
-        avg_debt=("debt_to_equity", "mean"),
-    )
+sector_summary = portfolio.groupby("broad_sector").agg(
+    avg_roe=("roe", "mean"),
+    avg_roce=("roce", "mean"),
+    avg_growth=("revenue_cagr_3y", "mean"),
+    avg_debt=("debt_to_equity", "mean"),
 )
 
 highest_roe_sector = sector_summary["avg_roe"].idxmax()
@@ -117,11 +106,7 @@ most_leveraged_sector = sector_summary["avg_debt"].idxmax()
 
 lowest_debt_sector = sector_summary["avg_debt"].idxmin()
 
-allocation = (
-    portfolio["capital_allocation_pattern"]
-    .value_counts()
-    .reset_index()
-)
+allocation = portfolio["capital_allocation_pattern"].value_counts().reset_index()
 
 allocation.columns = [
     "Pattern",
@@ -195,7 +180,9 @@ def create_portfolio_summary():
     story.append(Spacer(1, 0.3 * inch))
     story.append(Paragraph("<b>Top 10 Companies by ROE</b>", heading_style))
 
-    top_rows = [["Ticker", "Company", "ROE", "ROCE", "Revenue CAGR", "Capital Allocation"]]
+    top_rows = [
+        ["Ticker", "Company", "ROE", "ROCE", "Revenue CAGR", "Capital Allocation"]
+    ]
     for _, row in top10.iterrows():
         top_rows.append(
             [

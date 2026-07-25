@@ -1,0 +1,5 @@
+company_id,sector,metric,value,z_score
+INDIGO,Consumer Discretionary,roe,892.568306010929,3.47
+ADANIGREEN,Energy,debt_to_equity,6.595281675818589,3.14
+ICICIGI,Financials,fcf_cagr_5yr,75.69788082288184,4.08
+PNB,Financials,roe,61.320565191187306,3.33

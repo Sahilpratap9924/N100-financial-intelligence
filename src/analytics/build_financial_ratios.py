@@ -1,6 +1,7 @@
 import sqlite3
-import pandas as pd
 from pathlib import Path
+
+import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 DB_PATH = PROJECT_ROOT / "db" / "nifty100.db"
@@ -12,7 +13,7 @@ ratios = pd.read_sql(
     SELECT *
     FROM ratios_matrix
     """,
-    conn
+    conn,
 )
 
 cagr = pd.read_sql(
@@ -20,7 +21,7 @@ cagr = pd.read_sql(
     SELECT *
     FROM cagr_metrics
     """,
-    conn
+    conn,
 )
 
 cashflow = pd.read_sql(
@@ -28,40 +29,18 @@ cashflow = pd.read_sql(
     SELECT *
     FROM cashflow_kpis
     """,
-    conn
+    conn,
 )
 
-final_df = ratios.merge(
-    cagr,
-    on="company_id",
-    how="left"
-)
+final_df = ratios.merge(cagr, on="company_id", how="left")
 
-final_df = final_df.merge(
-    cashflow,
-    on=["company_id", "year"],
-    how="left"
-)
-final_df = final_df.loc[
-    :,
-    ~final_df.columns.duplicated()
-]
+final_df = final_df.merge(cashflow, on=["company_id", "year"], how="left")
+final_df = final_df.loc[:, ~final_df.columns.duplicated()]
 
 print(final_df.columns)
 
-final_df.to_sql(
-    "completed_financial_ratios",
-    conn,
-    if_exists="replace",
-    index=False
-)
+final_df.to_sql("completed_financial_ratios", conn, if_exists="replace", index=False)
 
-print(
-    "Rows:",
-    len(final_df)
-)
+print("Rows:", len(final_df))
 
-print(
-    "Companies:",
-    final_df["company_id"].nunique()
-)
+print("Companies:", final_df["company_id"].nunique())

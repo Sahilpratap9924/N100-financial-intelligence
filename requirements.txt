@@ -17,3 +17,8 @@ scipy
 tabulate
 xlsxwriter
 fpdf
+fastapi
+uvicorn
+PyYAML
+httpx
+scikit-learn

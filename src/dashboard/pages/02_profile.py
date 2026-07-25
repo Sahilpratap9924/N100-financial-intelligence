@@ -1,5 +1,5 @@
-import streamlit as st
 import plotly.express as px
+import streamlit as st
 
 from src.dashboard.utils.db import (
     get_companies,
@@ -7,6 +7,7 @@ from src.dashboard.utils.db import (
     get_pl_chart,
     get_ratio_chart,
 )
+
 st.title("🏢 Company Profile")
 
 st.markdown("---")
@@ -16,15 +17,9 @@ if companies.empty:
     st.error("No companies found.")
     st.stop()
 
-selected_company = st.selectbox(
-    "Select Company",
-    companies["company_name"].tolist()
-)
+selected_company = st.selectbox("Select Company", companies["company_name"].tolist())
 
-company_id = companies.loc[
-    companies["company_name"] == selected_company,
-    "id"
-].iloc[0]
+company_id = companies.loc[companies["company_name"] == selected_company, "id"].iloc[0]
 
 profile = get_company_profile(company_id)
 pl = get_pl_chart(company_id)
@@ -58,34 +53,20 @@ c5.metric("Sector", info["broad_sector"])
 c6.metric("Sub Sector", info["sub_sector"])
 
 fig_sales = px.line(
-    pl,
-    x="year",
-    y=["sales", "net_profit"],
-    markers=True,
-    title="Revenue vs Net Profit"
+    pl, x="year", y=["sales", "net_profit"], markers=True, title="Revenue vs Net Profit"
 )
 
 fig_ratio = px.line(
-    ratios,
-    x="year",
-    y=["roe", "roce"],
-    markers=True,
-    title="ROE vs ROCE"
+    ratios, x="year", y=["roe", "roce"], markers=True, title="ROE vs ROCE"
 )
 
 left, right = st.columns(2)
 
 with left:
-    st.plotly_chart(
-        fig_sales,
-        use_container_width=True
-    )
+    st.plotly_chart(fig_sales, use_container_width=True)
 
 with right:
-    st.plotly_chart(
-        fig_ratio,
-        use_container_width=True
-    )
+    st.plotly_chart(fig_ratio, use_container_width=True)
 
 st.markdown("### Useful Links")
 

@@ -65,48 +65,32 @@ conn.close()
 # Latest Year Data
 # -------------------------------------------------
 
-latest_ratios = (
-    ratios.sort_values("year")
-          .groupby("company_id")
-          .tail(1)
-)
+latest_ratios = ratios.sort_values("year").groupby("company_id").tail(1)
 
-latest_market = (
-    market.sort_values("year")
-          .groupby("company_id")
-          .tail(1)
-)
+latest_market = market.sort_values("year").groupby("company_id").tail(1)
 
-latest_pl = (
-    pl.sort_values("year")
-      .groupby("company_id")
-      .tail(1)
-)
+latest_pl = pl.sort_values("year").groupby("company_id").tail(1)
 
-latest_bs = (
-    bs.sort_values("year")
-      .groupby("company_id")
-      .tail(1)
-)
+latest_bs = bs.sort_values("year").groupby("company_id").tail(1)
 
-latest_cf = (
-    cf.sort_values("year")
-      .groupby("company_id")
-      .tail(1)
-)
+latest_cf = cf.sort_values("year").groupby("company_id").tail(1)
 
 # Empty list to collect pros and cons
 results = []
 
+
 def add_result(company_id, rule_id, text, confidence, kind):
     if confidence >= 60:
-        results.append({
-            "company_id": company_id,
-            "type": kind,
-            "rule_id": rule_id,
-            "text": text,
-            "confidence_pct": confidence
-        })
+        results.append(
+            {
+                "company_id": company_id,
+                "type": kind,
+                "rule_id": rule_id,
+                "text": text,
+                "confidence_pct": confidence,
+            }
+        )
+
 
 for company, grp in ratios.groupby("company_id"):
 
@@ -126,7 +110,7 @@ for company, grp in ratios.groupby("company_id"):
             "PRO_01",
             "Consistently high return on equity above 20% demonstrates exceptional capital efficiency.",
             confidence,
-            "pro"
+            "pro",
         )
 
 for company, grp in ratios.groupby("company_id"):
@@ -145,7 +129,7 @@ for company, grp in ratios.groupby("company_id"):
             "PRO_02",
             "Strong free cash flow generation over 5 years signals healthy business fundamentals.",
             90,
-            "pro"
+            "pro",
         )
 
 for _, row in latest_ratios.iterrows():
@@ -157,7 +141,7 @@ for _, row in latest_ratios.iterrows():
             "PRO_03",
             "Debt-free balance sheet provides financial flexibility and eliminates interest burden.",
             95,
-            "pro"
+            "pro",
         )
 
 for _, row in latest_ratios.iterrows():
@@ -174,7 +158,7 @@ for _, row in latest_ratios.iterrows():
             "PRO_04",
             "Revenue growing at above 15% CAGR over 5 years reflects strong business momentum.",
             confidence,
-            "pro"
+            "pro",
         )
 
 pros = pd.DataFrame(results)
@@ -229,12 +213,8 @@ for _, row in latest_ratios.iterrows():
 
 for _, row in latest_ratios.iterrows():
 
-    if (
-        pd.notna(row["interest_coverage"])
-        and row["interest_coverage"] > 10
-    ) or (
-        pd.notna(row["debt_to_equity"])
-        and row["debt_to_equity"] == 0
+    if (pd.notna(row["interest_coverage"]) and row["interest_coverage"] > 10) or (
+        pd.notna(row["debt_to_equity"]) and row["debt_to_equity"] == 0
     ):
 
         add_result(
@@ -290,10 +270,7 @@ pros.to_csv(
 
 for _, row in latest_ratios.iterrows():
 
-    if (
-        pd.notna(row["eps_cagr_5y"])
-        and row["eps_cagr_5y"] > 15
-    ):
+    if pd.notna(row["eps_cagr_5y"]) and row["eps_cagr_5y"] > 15:
 
         confidence = min(
             100,
@@ -423,10 +400,7 @@ for _, row in latest_ratios.iterrows():
 
 for _, row in latest_ratios.iterrows():
 
-    if (
-        pd.notna(row["free_cash_flow"])
-        and row["free_cash_flow"] < 0
-    ):
+    if pd.notna(row["free_cash_flow"]) and row["free_cash_flow"] < 0:
 
         add_result(
             row["company_id"],
@@ -443,10 +417,7 @@ for _, row in latest_ratios.iterrows():
 
 for _, row in latest_ratios.iterrows():
 
-    if (
-        pd.notna(row["debt_to_equity"])
-        and row["debt_to_equity"] > 1
-    ):
+    if pd.notna(row["debt_to_equity"]) and row["debt_to_equity"] > 1:
 
         confidence = min(100, int(row["debt_to_equity"] * 25))
 
@@ -465,10 +436,7 @@ for _, row in latest_ratios.iterrows():
 
 for _, row in latest_ratios.iterrows():
 
-    if (
-        pd.notna(row["revenue_cagr_5y"])
-        and row["revenue_cagr_5y"] < 5
-    ):
+    if pd.notna(row["revenue_cagr_5y"]) and row["revenue_cagr_5y"] < 5:
 
         add_result(
             row["company_id"],
@@ -480,9 +448,7 @@ for _, row in latest_ratios.iterrows():
 
 pros_cons = pd.DataFrame(results)
 
-pros_cons = pros_cons.drop_duplicates(
-    subset=["company_id", "rule_id"]
-)
+pros_cons = pros_cons.drop_duplicates(subset=["company_id", "rule_id"])
 
 pros_cons.to_csv(
     OUTPUT_DIR / "pros_cons_generated.csv",
@@ -496,10 +462,7 @@ pros_cons.to_csv(
 
 for _, row in latest_ratios.iterrows():
 
-    if (
-        pd.notna(row["opm"])
-        and row["opm"] < 10
-    ):
+    if pd.notna(row["opm"]) and row["opm"] < 10:
 
         confidence = min(100, int((10 - row["opm"]) * 6 + 60))
 
@@ -518,10 +481,7 @@ for _, row in latest_ratios.iterrows():
 
 for _, row in latest_ratios.iterrows():
 
-    if (
-        pd.notna(row["pat_cagr_5y"])
-        and row["pat_cagr_5y"] < 5
-    ):
+    if pd.notna(row["pat_cagr_5y"]) and row["pat_cagr_5y"] < 5:
 
         add_result(
             row["company_id"],
@@ -538,10 +498,7 @@ for _, row in latest_ratios.iterrows():
 
 for _, row in latest_ratios.iterrows():
 
-    if (
-        pd.notna(row["interest_coverage"])
-        and row["interest_coverage"] < 2
-    ):
+    if pd.notna(row["interest_coverage"]) and row["interest_coverage"] < 2:
 
         confidence = min(
             100,
@@ -563,10 +520,7 @@ for _, row in latest_ratios.iterrows():
 
 for _, row in latest_ratios.iterrows():
 
-    if (
-        pd.notna(row["eps_cagr_5y"])
-        and row["eps_cagr_5y"] < 5
-    ):
+    if pd.notna(row["eps_cagr_5y"]) and row["eps_cagr_5y"] < 5:
 
         add_result(
             row["company_id"],
@@ -690,17 +644,11 @@ for company, grp in ratios.groupby("company_id"):
 
 pros_cons = pd.DataFrame(results)
 
-pros_cons = pros_cons.drop_duplicates(
-    subset=["company_id", "rule_id"]
-)
+pros_cons = pros_cons.drop_duplicates(subset=["company_id", "rule_id"])
 
-pros_cons = pros_cons.sort_values(
-    ["company_id", "type", "rule_id"]
-)
+pros_cons = pros_cons.sort_values(["company_id", "type", "rule_id"])
 
 pros_cons.to_csv(
     OUTPUT_DIR / "pros_cons_generated.csv",
     index=False,
 )
-
-

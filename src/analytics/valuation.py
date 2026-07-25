@@ -75,38 +75,24 @@ def main():
     # FCF Yield
     # ---------------------------------------------
 
-    df["FCF_yield_pct"] = (
-        df["free_cash_flow"] /
-        df["market_cap_crore"]
-    ) * 100
+    df["FCF_yield_pct"] = (df["free_cash_flow"] / df["market_cap_crore"]) * 100
 
     # ---------------------------------------------
     # Sector Median PE
     # ---------------------------------------------
 
     sector_median = (
-        df.groupby("broad_sector")["pe_ratio"]
-        .median()
-        .rename("sector_median_pe")
+        df.groupby("broad_sector")["pe_ratio"].median().rename("sector_median_pe")
     )
 
-    df = df.merge(
-        sector_median,
-        on="broad_sector",
-        how="left"
-    )
+    df = df.merge(sector_median, on="broad_sector", how="left")
 
     # ---------------------------------------------
     # PE Difference %
     # ---------------------------------------------
 
     df["PE_vs_sector_median_pct"] = (
-        (
-            df["pe_ratio"] -
-            df["sector_median_pe"]
-        )
-        /
-        df["sector_median_pe"]
+        (df["pe_ratio"] - df["sector_median_pe"]) / df["sector_median_pe"]
     ) * 100
 
     # ---------------------------------------------
@@ -159,10 +145,7 @@ def main():
     # Save Excel
     # ---------------------------------------------
 
-    summary.to_excel(
-        OUTPUT_DIR / "valuation_summary.xlsx",
-        index=False
-    )
+    summary.to_excel(OUTPUT_DIR / "valuation_summary.xlsx", index=False)
 
     # ---------------------------------------------
     # Save Flags CSV
@@ -177,10 +160,7 @@ def main():
         )
     ]
 
-    flags.to_csv(
-        OUTPUT_DIR / "valuation_flags.csv",
-        index=False
-    )
+    flags.to_csv(OUTPUT_DIR / "valuation_flags.csv", index=False)
 
     print("valuation_summary.xlsx created")
     print("valuation_flags.csv created")

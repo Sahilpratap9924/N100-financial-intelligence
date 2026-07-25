@@ -1,22 +1,16 @@
-import streamlit as st
 import plotly.express as px
+import streamlit as st
 
-from src.dashboard.utils.db import (
-    get_latest_financials
-)
+from src.dashboard.utils.db import get_latest_financials
+
 st.title("🏭 Sector Analysis")
 
 st.markdown("---")
 
 df = get_latest_financials()
-sector = st.selectbox(
-    "Sector",
-    sorted(df["broad_sector"].dropna().unique())
-)
+sector = st.selectbox("Sector", sorted(df["broad_sector"].dropna().unique()))
 
-sector_df = df[
-    df["broad_sector"] == sector
-]
+sector_df = df[df["broad_sector"] == sector]
 
 st.dataframe(
     sector_df[
@@ -27,17 +21,17 @@ st.dataframe(
             "debt_to_equity",
             "pe_ratio",
             "market_cap_crore",
-            "composite_quality_score"
+            "composite_quality_score",
         ]
     ],
-    width="stretch"
+    width="stretch",
 )
 fig = px.bar(
     sector_df,
     x="company_name",
     y="roe",
     color="company_name",
-    title=f"{sector} ROE Comparison"
+    title=f"{sector} ROE Comparison",
 )
 
 st.plotly_chart(fig, width="stretch")
@@ -46,7 +40,7 @@ fig2 = px.treemap(
     sector_df,
     path=["company_name"],
     values="market_cap_crore",
-    title=f"{sector} Market Capitalization"
+    title=f"{sector} Market Capitalization",
 )
 
 st.plotly_chart(fig2, width="stretch")
@@ -60,7 +54,7 @@ fig3 = px.scatter(
     size="market_cap_crore",
     color="composite_quality_score",
     hover_name="company_name",
-    title="ROE vs ROCE"
+    title="ROE vs ROCE",
 )
 
 st.plotly_chart(fig3, width="stretch")

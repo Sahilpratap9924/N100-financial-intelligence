@@ -9,7 +9,7 @@ import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
-INPUT_FILE = PROJECT_ROOT / "data" /"raw"/ "analysis.xlsx"
+INPUT_FILE = PROJECT_ROOT / "data" / "raw" / "analysis.xlsx"
 
 OUTPUT_DIR = PROJECT_ROOT / "output"
 OUTPUT_DIR.mkdir(exist_ok=True)
@@ -127,11 +127,7 @@ ratios = pd.read_sql(
 conn.close()
 
 # Use latest available record for each company
-ratios = (
-    ratios.sort_values("year")
-          .groupby("company_id")
-          .tail(1)
-)
+ratios = ratios.sort_values("year").groupby("company_id").tail(1)
 
 validation_rows = []
 

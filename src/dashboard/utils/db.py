@@ -1,23 +1,24 @@
 import sqlite3
-import pandas as pd
-import streamlit as st
 from pathlib import Path
 
+import pandas as pd
+import streamlit as st
+
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
-DB_PATH = PROJECT_ROOT/"db"/"nifty100.db"
+DB_PATH = PROJECT_ROOT / "db" / "nifty100.db"
+
 
 def get_connection():
     return sqlite3.connect(DB_PATH)
 
+
 @st.cache_data(ttl=600)
 def get_companies():
     conn = get_connection()
-    df=pd.read_sql(
-        "SELECT * FROM companies",
-        conn
-    )
+    df = pd.read_sql("SELECT * FROM companies", conn)
     conn.close()
     return df
+
 
 @st.cache_data(ttl=600)
 def get_ratios(company_id, year=None):
@@ -32,11 +33,7 @@ def get_ratios(company_id, year=None):
         WHERE company_id=?
         """
 
-        df = pd.read_sql(
-            query,
-            conn,
-            params=[company_id]
-        )
+        df = pd.read_sql(query, conn, params=[company_id])
 
     else:
 
@@ -47,70 +44,66 @@ def get_ratios(company_id, year=None):
         AND year=?
         """
 
-        df = pd.read_sql(
-            query,
-            conn,
-            params=[
-                company_id,
-                year
-            ]
-        )
+        df = pd.read_sql(query, conn, params=[company_id, year])
 
     conn.close()
 
     return df
 
+
 @st.cache_data(ttl=600)
 def get_pl(company_id):
 
-    conn=get_connection()
+    conn = get_connection()
 
-    df=pd.read_sql(
+    df = pd.read_sql(
         """
         SELECT *
         FROM profitandloss
         WHERE company_id=?
         """,
         conn,
-        params=[company_id]
+        params=[company_id],
     )
 
     conn.close()
 
     return df
 
+
 @st.cache_data(ttl=600)
 def get_bs(company_id):
 
-    conn=get_connection()
+    conn = get_connection()
 
-    df=pd.read_sql(
+    df = pd.read_sql(
         """
         SELECT *
         FROM balancesheet
         WHERE company_id=?
         """,
         conn,
-        params=[company_id]
+        params=[company_id],
     )
 
     conn.close()
 
     return df
 
+
 @st.cache_data(ttl=600)
 def get_cf(company_id):
 
-    conn=get_connection()
+    conn = get_connection()
 
-    df=pd.read_sql(
+    df = pd.read_sql(
         """
         SELECT *
         FROM cashflow
         WHERE company_id=?
         """,
         conn,
-        params=[company_id]
+        params=[company_id],
     )
 
     conn.close()
@@ -122,14 +115,12 @@ def get_cf(company_id):
 def get_sectors():
     conn = get_connection()
 
-    df = pd.read_sql(
-        "SELECT * FROM sectors",
-        conn
-    )
+    df = pd.read_sql("SELECT * FROM sectors", conn)
 
     conn.close()
 
     return df
+
 
 @st.cache_data(ttl=600)
 def get_peers(company_id):
@@ -144,7 +135,7 @@ def get_peers(company_id):
         WHERE company_id = ?
         """,
         conn,
-        params=[company_id]
+        params=[company_id],
     )
 
     if group.empty:
@@ -161,18 +152,18 @@ def get_peers(company_id):
         WHERE peer_group_name = ?
         """,
         conn,
-        params=[peer_group]
+        params=[peer_group],
     )
 
     conn.close()
 
     return peers
 
+
 @st.cache_data(ttl=600)
 def get_valuation(company):
 
     return pd.DataFrame()
-
 
 
 @st.cache_data(ttl=600)
@@ -211,6 +202,7 @@ def get_latest_financials():
 
     return df
 
+
 @st.cache_data(ttl=600)
 def get_company_profile(company_id):
 
@@ -230,22 +222,19 @@ def get_company_profile(company_id):
     WHERE c.id=?
     """
 
-    df = pd.read_sql(
-        query,
-        conn,
-        params=[company_id]
-    )
+    df = pd.read_sql(query, conn, params=[company_id])
 
     conn.close()
 
     return df
 
+
 @st.cache_data(ttl=600)
 def get_pl_chart(company_id):
 
-    conn=get_connection()
+    conn = get_connection()
 
-    query="""
+    query = """
     SELECT
         year,
         sales,
@@ -256,22 +245,19 @@ def get_pl_chart(company_id):
     ORDER BY year
     """
 
-    df=pd.read_sql(
-        query,
-        conn,
-        params=[company_id]
-    )
+    df = pd.read_sql(query, conn, params=[company_id])
 
     conn.close()
 
     return df
 
+
 @st.cache_data(ttl=600)
 def get_ratio_chart(company_id):
 
-    conn=get_connection()
+    conn = get_connection()
 
-    query="""
+    query = """
     SELECT
         year,
         roe,
@@ -281,15 +267,8 @@ def get_ratio_chart(company_id):
     ORDER BY year
     """
 
-    df=pd.read_sql(
-        query,
-        conn,
-        params=[company_id]
-    )
+    df = pd.read_sql(query, conn, params=[company_id])
 
     conn.close()
 
     return df
-
-
-

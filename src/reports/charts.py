@@ -1,29 +1,23 @@
 from pathlib import Path
 
 import matplotlib.pyplot as plt
-import pandas as pd
 
 plt.style.use("ggplot")
 
 TEMP_DIR = Path("temp_charts")
 TEMP_DIR.mkdir(exist_ok=True)
 
+
 def revenue_chart(df, company_id):
     """
     Creates 10-year Revenue Bar Chart
     """
 
-    data = (
-        df[df["company_id"] == company_id]
-        .sort_values("year")
-    )
+    data = df[df["company_id"] == company_id].sort_values("year")
 
-    plt.figure(figsize=(6,3))
+    plt.figure(figsize=(6, 3))
 
-    plt.bar(
-        data["year"].astype(str),
-        data["sales"]
-    )
+    plt.bar(data["year"].astype(str), data["sales"])
 
     plt.title("Revenue")
 
@@ -39,19 +33,14 @@ def revenue_chart(df, company_id):
 
     return path
 
+
 def profit_chart(df, company_id):
 
-    data = (
-        df[df["company_id"] == company_id]
-        .sort_values("year")
-    )
+    data = df[df["company_id"] == company_id].sort_values("year")
 
-    plt.figure(figsize=(6,3))
+    plt.figure(figsize=(6, 3))
 
-    plt.bar(
-        data["year"].astype(str),
-        data["net_profit"]
-    )
+    plt.bar(data["year"].astype(str), data["net_profit"])
 
     plt.title("Net Profit")
 
@@ -67,28 +56,16 @@ def profit_chart(df, company_id):
 
     return path
 
+
 def roe_roce_chart(ratios, company_id):
 
-    data = (
-        ratios[ratios["company_id"] == company_id]
-        .sort_values("year")
-    )
+    data = ratios[ratios["company_id"] == company_id].sort_values("year")
 
-    fig, ax = plt.subplots(figsize=(7,3))
+    _, ax = plt.subplots(figsize=(7, 3))
 
-    ax.plot(
-        data["year"],
-        data["roe"],
-        marker="o",
-        label="ROE"
-    )
+    ax.plot(data["year"], data["roe"], marker="o", label="ROE")
 
-    ax.plot(
-        data["year"],
-        data["roce"],
-        marker="s",
-        label="ROCE"
-    )
+    ax.plot(data["year"], data["roce"], marker="s", label="ROCE")
 
     ax.set_title("ROE vs ROCE")
 
@@ -104,42 +81,28 @@ def roe_roce_chart(ratios, company_id):
 
     return path
 
+
 def balance_sheet_chart(bs, company_id):
 
-    data = (
-        bs[bs["company_id"] == company_id]
-        .sort_values("year")
-    )
+    data = bs[bs["company_id"] == company_id].sort_values("year")
 
-    equity = (
-        data["equity_capital"]
-        + data["reserves"]
-    )
+    equity = data["equity_capital"] + data["reserves"]
 
     borrowings = data["borrowings"]
 
     other = data["other_liabilities"]
 
-    plt.figure(figsize=(7,3))
+    plt.figure(figsize=(7, 3))
 
-    plt.bar(
-        data["year"].astype(str),
-        equity,
-        label="Equity"
-    )
+    plt.bar(data["year"].astype(str), equity, label="Equity")
 
-    plt.bar(
-        data["year"].astype(str),
-        borrowings,
-        bottom=equity,
-        label="Borrowings"
-    )
+    plt.bar(data["year"].astype(str), borrowings, bottom=equity, label="Borrowings")
 
     plt.bar(
         data["year"].astype(str),
         other,
         bottom=equity + borrowings,
-        label="Other Liabilities"
+        label="Other Liabilities",
     )
 
     plt.legend()
@@ -156,29 +119,21 @@ def balance_sheet_chart(bs, company_id):
 
     return path
 
+
 def cashflow_chart(cf, company_id):
 
-    data = (
-        cf[cf["company_id"] == company_id]
-        .sort_values("year")
-        .iloc[-1]
-    )
+    data = cf[cf["company_id"] == company_id].sort_values("year").iloc[-1]
 
-    labels = [
-        "CFO",
-        "CFI",
-        "CFF",
-        "Net CF"
-    ]
+    labels = ["CFO", "CFI", "CFF", "Net CF"]
 
     values = [
         data["operating_activity"],
         data["investing_activity"],
         data["financing_activity"],
-        data["net_cash_flow"]
+        data["net_cash_flow"],
     ]
 
-    plt.figure(figsize=(6,3))
+    plt.figure(figsize=(6, 3))
 
     plt.bar(labels, values)
 
@@ -193,6 +148,7 @@ def cashflow_chart(cf, company_id):
     plt.close()
 
     return path
+
 
 if __name__ == "__main__":
     print("Chart module ready.")

@@ -1,5 +1,3 @@
-
-
 def normalize_year(year):
     """
     Convert different year formats to a standard year.

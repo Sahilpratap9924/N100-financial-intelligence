@@ -1,33 +1,33 @@
-from pathlib import Path
 import sys
+from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 import sqlite3
-import pandas as pd
 
+import pandas as pd
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import (
-    SimpleDocTemplate,
+    Image,
+    PageBreak,
     Paragraph,
+    SimpleDocTemplate,
     Spacer,
     Table,
     TableStyle,
-    Image,
-    PageBreak,
 )
 
 from src.reports.charts import (
-    revenue_chart,
-    profit_chart,
-    roe_roce_chart,
     balance_sheet_chart,
     cashflow_chart,
+    profit_chart,
+    revenue_chart,
+    roe_roce_chart,
 )
 
 DB_PATH = PROJECT_ROOT / "db" / "nifty100.db"
@@ -49,9 +49,7 @@ ratios = pd.read_sql("SELECT * FROM completed_financial_ratios", conn)
 
 conn.close()
 
-pros_cons = pd.read_csv(
-    PROJECT_ROOT / "output" / "pros_cons_generated.csv"
-)
+pros_cons = pd.read_csv(PROJECT_ROOT / "output" / "pros_cons_generated.csv")
 
 cashflow_intelligence = pd.read_excel(
     PROJECT_ROOT / "output" / "cashflow_intelligence.xlsx"
@@ -66,21 +64,17 @@ heading_style = styles["Heading2"]
 
 normal_style = styles["BodyText"]
 
-from reportlab.platypus import Table, TableStyle
 
 def create_kpi_tiles(company, cf_info):
 
     data = [
         ["ROE", "ROCE", "Book Value"],
-
         [
             f"{company['roe_percentage']:.1f}%",
             f"{company['roce_percentage']:.1f}%",
             f"{company['book_value']:.1f}",
         ],
-
         ["Face Value", "CFO Quality", "CapEx"],
-
         [
             f"{company['face_value']:.1f}",
             str(cf_info["cfo_quality_label"]),
@@ -105,6 +99,7 @@ def create_kpi_tiles(company, cf_info):
     )
 
     return table
+
 
 def create_tearsheet(company_id):
     output_path = OUTPUT_DIR / f"{company_id}_tearsheet.pdf"
@@ -140,17 +135,19 @@ def create_tearsheet(company_id):
     story = []
 
     header = Table(
-        [[
-            Paragraph(
-                f"""
+        [
+            [
+                Paragraph(
+                    f"""
                 <font color="white" size="20">
                 <b>{company['company_name']}</b><br/>
                 <font size="12">{company['id']}</font>
                 </font>
                 """,
-                title_style,
-            )
-        ]],
+                    title_style,
+                )
+            ]
+        ],
         colWidths=[7 * inch],
     )
 
@@ -168,7 +165,9 @@ def create_tearsheet(company_id):
     story.append(header)
     story.append(Spacer(1, 0.2 * inch))
 
-    cf_info_match = cashflow_intelligence[cashflow_intelligence["company_id"] == company_id]
+    cf_info_match = cashflow_intelligence[
+        cashflow_intelligence["company_id"] == company_id
+    ]
     if cf_info_match.empty:
         print(f"Skipping {company_id}: no cashflow intelligence data")
         return
@@ -178,10 +177,12 @@ def create_tearsheet(company_id):
     story.append(Spacer(1, 0.3 * inch))
 
     chart_table = Table(
-        [[
-            Image(str(revenue), width=3.2 * inch, height=2.4 * inch),
-            Image(str(netprofit), width=3.2 * inch, height=2.4 * inch),
-        ]],
+        [
+            [
+                Image(str(revenue), width=3.2 * inch, height=2.4 * inch),
+                Image(str(netprofit), width=3.2 * inch, height=2.4 * inch),
+            ]
+        ],
         colWidths=[3.4 * inch, 3.4 * inch],
     )
 
@@ -289,12 +290,12 @@ def create_tearsheet(company_id):
     pdf.build(story)
 
     import os
+
     for img in [revenue, netprofit, roe, bs, cf]:
         if os.path.exists(img):
             os.remove(img)
 
     print(f"Generated {company_id}")
-
 
 
 if __name__ == "__main__":

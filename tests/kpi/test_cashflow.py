@@ -1,5 +1,6 @@
 import unittest
 
+
 class TestCashflow(unittest.TestCase):
 
     def test_fcf(self):
